@@ -1,0 +1,14 @@
+{
+  "url": "http://130.184.31.14:8443/slurm/equipment",
+  "title": "Equipment - Wiki_dchaffin",
+  "content": "Equipment/Selecting Resources/Slurm Partitions Slurm Parameters Parameter Description partition A group of similar compute nodes (except condo and pcon06) qos Required, corresponding with partition, default comp time The clock run time limit For the job when it will be killed nodes The number of nodes to allocate. 1 unless your program is MPI tasks-per-node The number of processes per node to allocate. 1 unless MPI cpus-per-task The number of hardware threads to allocate per process. constraint Required selection of nodes for condo and pcon06 Slurm actually allocates cpus=tasks-per-node x cpus-per-task so the limits below of that product are denoted \"cpus\". The all-users Slurm partitions are shown below. Where there are multiple versions, the 01 or 06 hour versions have shorter time limits and higher priority than the 72 hour versions, so should start sooner. Partition Nodes qos Time MXNod MXCor MNCor cloud72 3 cloud 72 1 16 n/a comp01/06/72 47 comp 1/6/72 n/a 32 32 acomp06 2 comp 6 n/a 64 64 pcon06 212 comp 6 n/a n/a n/a himem06/72 5 himem 6/72 n/a 24 24 gpu06/72 19 gpu 6/72 n/a 32 32 agpu06/72 17 gpu 6/72 n/a 64 64 qgpu06/72 4 gpu 6/72 n/a 64 64 tres72 99 tres 288 n/a 32 n/a Part Node type GPUs Description cloud72 2 Xeon 6130/32c/192GB 0 For less than full-node non-GPU ** comp72 2 Xeon 6130/32c/192GB 0 For full-node non-GPU acomp06 2 AMD 7543/64c/1024GB 0 For full-node non-GPU pcon06 n/a n/a Short time use of condo nodes by all users* himem72 2 Xeon 6128/24c/768GB 0 For memory >190 GB only. Alloc all 24 cpus gpu72 2 Xeon 6130/32c/192GB 1V100 For GPU programs only. Alloc all 32 cpus agpu72 2 AMD 7543/64c/1024GB 1A100 For GPU programs only. Alloc all 64 cpus qgpu72 2 AMD 7543/64c/1024GB 4A100 For 4-GPU programs only. Alloc all 64 cpus tres72 2 AMD 6136/32c/64GB 0 Many uncrowded,slow nodes. tres288 same **cloud72 Allocate cpus=larger of (cores used) or (memory used/6 GB) up to 16 cores/96 GB. * pcon06 Contact AHPCC for instructions Condo partitions available to research groups who fund condo nodes ONLY: Partition Nodes qos MXHrs MXNod MXCor MNCor condo 213 condo n/a n/a n/a n/a csce72 14 csce 72 n/a n/a n/a Partition Description condo select via slurm constraint csce72 for CS instructional use",
+  "description": "",
+  "headings": [
+    {
+      "level": "h3",
+      "text": "Equipment/Selecting Resources/Slurm Partitions"
+    }
+  ],
+  "word_count": 375,
+  "timestamp": 1757266602.5707028
+}

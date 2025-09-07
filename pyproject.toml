@@ -1,0 +1,21 @@
+[project]
+name = "school-rag-project"
+version = "0.1.0"
+description = "RAG application for improved school website search using Qwen MLLM"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "langchain>=0.1.0",
+    "langchain-community>=0.0.10",
+    "faiss-cpu>=1.7.4",
+    "sentence-transformers>=2.2.2",
+    "transformers>=4.35.0",
+    "torch>=2.0.0",
+    "accelerate>=0.20.0",
+    "scrapy>=2.11.0",
+    "tqdm>=4.66.0",
+    "streamlit>=1.28.0",
+    "python-dotenv>=1.0.0"
+]

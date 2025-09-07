@@ -1,0 +1,1332 @@
+[
+  {
+    "content": "Title: Wiki_dchaffin\n\nArkansas HPCC User Support Wiki Get Started Get an Account | SSH Login | Http Login | Login Issues | SSH Keys | SSH Certs Run Jobs Selecting Resources | Slurm Scripts | Slurm Interactive Data Filesystem/Quotas/Backups | Moving Data | File Permissions Software Applications | Lmod Modules | Python/Jupyter| R/rsession| MPI | Compiling | Optimizing | GPU Clouds Containers | Virtual Machines Misc HPC Terms | Recent Updates| Education/FAQ| Researchers",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/",
+      "title": "Wiki_dchaffin",
+      "chunk_id": 0,
+      "total_chunks": 1,
+      "word_count": 73
+    }
+  },
+  {
+    "content": "Equipment/Selecting Resources/Slurm Partitions Slurm Parameters Parameter Description partition A group of similar compute nodes (except condo and pcon06) qos Required, corresponding with partition, default comp time The clock run time limit For the job when it will be killed nodes The number of nodes to allocate. 1 unless your program is MPI tasks-per-node The number of processes per node to allocate. 1 unless MPI cpus-per-task The number of hardware threads to allocate per process",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/equipment",
+      "title": "Equipment - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 7,
+      "word_count": 74
+    }
+  },
+  {
+    "content": ". constraint Required selection of nodes for condo and pcon06 Slurm actually allocates cpus=tasks-per-node x cpus-per-task so the limits below of that product are denoted \"cpus\". The all-users Slurm partitions are shown below. Where there are multiple versions, the 01 or 06 hour versions have shorter time limits and higher priority than the 72 hour versions, so should start sooner",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/equipment",
+      "title": "Equipment - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 7,
+      "word_count": 60
+    }
+  },
+  {
+    "content": ". Partition Nodes qos Time MXNod MXCor MNCor cloud72 3 cloud 72 1 16 n/a comp01/06/72 47 comp 1/6/72 n/a 32 32 acomp06 2 comp 6 n/a 64 64 pcon06 212 comp 6 n/a n/a n/a himem06/72 5 himem 6/72 n/a 24 24 gpu06/72 19 gpu 6/72 n/a 32 32 agpu06/72 17 gpu 6/72 n/a 64 64 qgpu06/72 4 gpu 6/72 n/a 64 64 tres72 99 tres 288 n/a 32 n/a Part Node type GPUs Description cloud72 2 Xeon 6130/32c/192GB 0 For less than full-node non-GPU ** comp72 2 Xeon 6130/32c/192GB 0 For full-node non-GPU acomp06 2 AMD 7543/64c/1024GB 0",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/equipment",
+      "title": "Equipment - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 7,
+      "word_count": 100
+    }
+  },
+  {
+    "content": "full-node non-GPU acomp06 2 AMD 7543/64c/1024GB 0 For full-node non-GPU pcon06 n/a n/a Short time use of condo nodes by all users* himem72 2 Xeon 6128/24c/768GB 0 For memory >190 GB only",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/equipment",
+      "title": "Equipment - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 7,
+      "word_count": 32
+    }
+  },
+  {
+    "content": ". Alloc all 24 cpus gpu72 2 Xeon 6130/32c/192GB 1V100 For GPU programs only. Alloc all 32 cpus agpu72 2 AMD 7543/64c/1024GB 1A100 For GPU programs only. Alloc all 64 cpus qgpu72 2 AMD 7543/64c/1024GB 4A100 For 4-GPU programs only. Alloc all 64 cpus tres72 2 AMD 6136/32c/64GB 0 Many uncrowded,slow nodes. tres288 same **cloud72 Allocate cpus=larger of (cores used) or (memory used/6 GB) up to 16 cores/96 GB",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/equipment",
+      "title": "Equipment - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 7,
+      "word_count": 69
+    }
+  },
+  {
+    "content": ". * pcon06 Contact AHPCC for instructions Condo partitions available to research groups who fund condo nodes ONLY: Partition Nodes qos MXHrs MXNod MXCor MNCor condo 213 condo n/a n/a n/a n/a csce72 14 csce 72 n/a n/a n/a Partition Description condo select via slurm constraint csce72 for CS instructional use",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/equipment",
+      "title": "Equipment - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 7,
+      "word_count": 51
+    }
+  },
+  {
+    "content": "Slurm Commands and Scripts Basic slurm commands are: slurm, use sbatch , submit srun , submit interactive job squeue , list all queued jobs squeue -u rfeynman , list queued jobs for user rfeynman scancel , cancel sinfo , node status;list of queues A Torque compatibility layer also offers some torque commands such as ''qstat'' and ''qsub''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/slurm_scripts",
+      "title": "Slurm scripts - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 7,
+      "word_count": 57
+    }
+  },
+  {
+    "content": ". A basic script in ''slurm'' looks like: !/bin/bash SBATCH --job-name=mpi SBATCH --output=zzz.slurm SBATCH --partition comp06 SBATCH --nodes=2 SBATCH --tasks-per-node=32 SBATCH --time=6:00:00 cd $SLURM_SUBMIT_DIR module purge module load intel/18.0.1 impi/18.0.1 mkl/18.0.1 mpirun -np $SLURM_NTASKS -machinefile /scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} ./mympiexe -inputfile MA4um.mph -outputfile MA4um-output.mph and a more complex script with file moving looks like: !/bin/bash SBATCH",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/slurm_scripts",
+      "title": "Slurm scripts - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 7,
+      "word_count": 53
+    }
+  },
+  {
+    "content": "with file moving looks like: !/bin/bash SBATCH --job-name=espresso SBATCH --output=zzz.slurm SBATCH --nodes=4 SBATCH --tasks-per-node=32 $SBATCH --time=00:00:10 SBATCH --partition comp06 module purge module load intel/14.0.3 mkl/14.0.3 fftw/3.3.6 impi/5.1.2 cd $SLURM_SUBMIT_DIR cp .in UPF /scratch/$SLURM_JOB_ID cd /scratch/$SLURM_JOB_ID mpirun -ppn 16 -hostfile /scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} -genv OMP_NUM_THREADS 2 \\ /share/apps/espresso/qe-6.1-intel-mkl-impi/bin/pw.x -npools 1",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/slurm_scripts",
+      "title": "Slurm scripts - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 7,
+      "word_count": 47
+    }
+  },
+  {
+    "content": "-npools 1 <ausurf.in mv ausurf.log mix wfc igk $SLURM_SUBMIT_DIR/ pinnacle-l1:$ See also [ https:''www.marquette.edu/high-performance-computing/pbs-to-slurm.php ] [ https:''hpc.nih.gov/docs/pbs2slurm.html ] We have a conversion script '''/share/apps/bin/pbs2slurm.sh''' which should do 95% of the script conversion from old PBS scripts to SLURM scripts",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/slurm_scripts",
+      "title": "Slurm scripts - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 7,
+      "word_count": 39
+    }
+  },
+  {
+    "content": ". Please report errors by the script so we can improve it. Normally it should be in your path and pbs2slurm.sh will generate the conversion to stdout, thus save with pbs2slurm.sh demoscriptpbs.sh > demoscriptslurm.sh Notes: Leading hash-bang /bin/sh or /bin/bash or /bin/tcsh is optional in torque, required in slurm, pbs2slurm.sh inserts it if not present\\ Slurm date formats with days are \"2-00:00:00\" not \"2:00:00:00\" like Torque",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/slurm_scripts",
+      "title": "Slurm scripts - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 7,
+      "word_count": 66
+    }
+  },
+  {
+    "content": ". If invalid sbatch will use the partition default and srun will kick the job back.\\ Slurm unlike Torque does not autogenerate an MPI machinefile/hostfile, so the job creates /scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} The generated machinefile differs from torque machinefile in that it has 1 entry per host instead of ''ncores'' entry per host. Slurm does define a variable with the total number of cores ''$SLURM_NTASKS'', good for most MPI jobs that use every core.",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/slurm/slurm_scripts",
+      "title": "Slurm scripts - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 7,
+      "word_count": 72
+    }
+  },
+  {
+    "content": "Storage/Filesystems/Quotas/Backup Pinnacle, Trestles and Razor clusters share the same Lustre storage. The Karpinski cluster has separate storage because it lacks InfiniBand over which the Lustre storage works. storage The main bulk storage area for user ''rfeynman'' is ''/storage/rfeynman/'' which is a symlink to ''/scrfs/storage/rfeynman/'' . In most contexts either name may be used",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 15,
+      "word_count": 53
+    }
+  },
+  {
+    "content": ". In most contexts either name may be used. The home directory is ''/home/rfeynman/'' which is a symlink to ''/scrfs/storage/rfeynman/home'', so home is a subsection of your ''/storage'' area. home is the storage area to which ''cd'' with no arguments takes you, and contains important configuration files and directories such as the file ''.bashrc'' and the directory ''.ssh''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 15,
+      "word_count": 58
+    }
+  },
+  {
+    "content": ". You can organize your files arbitrarily inside your storage area with one exception: cluster operation over many different nodes requires ssh keys to work, which requires ''/home/rfeynman/.ssh'' to be present and correctly configured, which requires ''/scrfs/storage/rfeynman/home'' to be configured in its default setup, so don't move or rename your home directory. Your storage directory has a quota of 10 TB",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 15,
+      "word_count": 61
+    }
+  },
+  {
+    "content": ". Your storage directory has a quota of 10 TB. At this time quotas are non-enforcing so you can still write files if over quota, but you will be reminded",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 15,
+      "word_count": 30
+    }
+  },
+  {
+    "content": ". You can check your own quota like so: tres-l1:rfeynman $ lfs quota /scrfs Disk quotas for usr rfeynman (uid 9594): Filesystem kbytes quota limit grace files quota limit grace /scrfs 10870257212 0 0 - 14450 0 0 - Disk quotas for grp oppenhiemer (gid 572): Filesystem kbytes quota limit grace files quota limit grace /scrfs 0 0 0 - 0 0 0 - tres-l1:rfeynman $ This shows usage of 10.87 TB (over quota) and 14,450 files (no quota set). Group quotas are shown but are not active currently",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 15,
+      "word_count": 89
+    }
+  },
+  {
+    "content": ". '''Your storage area is not backed up'''. The most common data loss issue is a user accidentally deleting their own files, or typos with ''rm -r'' which is a dangerous command. We suggest that, instead of deleting with ''rm'', if you want to rearrange your storage, make a trash folder and move files to there, make sure it's right, then delete the trash folder",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 15,
+      "word_count": 65
+    }
+  },
+  {
+    "content": ". mkdir /scrfs/storage/rfeynman/trash cd (to anywhere under /scrfs/storage/rfeynman) mv some-directory /scrfs/storage/rfeynman/trash/ cd /scrfs/storage/rfeynman (check trash again) rm -rf trash home backup We do attempt to make disk-to-disk backups of the home area subset of your storage directory. Because the capacity is limited, we make this backup only if the size of the home area is less than 150 GB",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 15,
+      "word_count": 59
+    }
+  },
+  {
+    "content": ". You can check the size of your home area like so: tres-l1:rfeynman:$ cd tres-l1:rfeynman:$ du -sh ../home 627M ../home tres-l1:rfeynman:$ so this home area is 627MB < 150 GB and should be backed up. The ''du'' command has to go query every file so can take a while if there are a lot (such as millions) of files. The purpose of the home area is to store important files such as source code and configuration data, and large data collections should go elsewhere in your storage area",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 8,
+      "total_chunks": 15,
+      "word_count": 88
+    }
+  },
+  {
+    "content": ". If your home area fails the 150 GB size test, '''nothing at all will be backed up'''. Lab Storage Some labs have purchased auxiliary storage and if you are part of that corresponding lab group you can have a directory on it. These have names such as ''/storageb/''. If your lab has some storage, they are suitable for moving over-quota files or for backing up your ''/scrfs/storage/'' area. scratch and local_scratch There is a dedicated and small high-speed temporary storage called ''/scratch/''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 15,
+      "word_count": 83
+    }
+  },
+  {
+    "content": ". This is intended for large inputs (and especially outputs) directly to computational jobs. There is also local disk storage on each compute node called ''/local_scratch/''. The job queueing system creates for each job temporary job directories ''/scratch/$SLURM_JOB_ID/'' and ''/local_scratch/$SLURM_JOB_ID/'' on the first compute node of the job. On torque systems ''$PBS_JOBID'' is used instead",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 15,
+      "word_count": 55
+    }
+  },
+  {
+    "content": ". On torque systems ''$PBS_JOBID'' is used instead. If your job creates more than 500 MB of output, please route output to the job scratch or local_scratch directory. There are no quotas on ''/scratch/'' or ''/local_scratch/'', but ''/scratch/'' has a total size of 19 TB and ''/local_scratch/'' varies by node but may be as small as 90 GB. The purpose for this rerouting is performance",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 15,
+      "word_count": 65
+    }
+  },
+  {
+    "content": ". The purpose for this rerouting is performance. The main storage ''/scrfs/'' is composed of fairly large and slow 8 TB SATA drives that do not well handle hundreds of concurrent streams of data, particularly those with small data blocks. ''/scrfs/'' can handle a fairly large throughput of efficiently large-blocked data, but that is rare in application programs",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 15,
+      "word_count": 58
+    }
+  },
+  {
+    "content": ". The NVMe drives of ''/scratch/'' and the mostly SSD drives of ''/local_scratch/'' are better for the typically inefficient and small data blocksput out by programs. At the end of your job, copy the files you want to keep from ''/scratch/'' or ''/local_scratch'/' back to main storage ''/scrfs/''. There are no user directories such as ''/scratch/rfeynman/'' since we found that such directories soon filled the small ''/scratch/'' partition",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 15,
+      "word_count": 68
+    }
+  },
+  {
+    "content": ". Each job directory is normally retained until a week after the job ends unless space becomes critical. See [[ torque_slurm_scripts ]] for some hints on moving data into and out of ''/scratch/'' areas during jobs.",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/storage",
+      "title": "Storage - Wiki_dchaffin",
+      "chunk_id": 14,
+      "total_chunks": 15,
+      "word_count": 36
+    }
+  },
+  {
+    "content": "Data Transfer to and from AHPCC Clusters Small files (<100MB) There data transfer protocols are supported to move data to and from the main storage on the AHPCC clusters: '''''scp''''' (secure copy) '''''sftp''''' (secure ftp) '''''rsync''''' In addition the '''''wget''''' and '''''curl''''' commands are available to download data to your account using a public URL",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 17,
+      "word_count": 55
+    }
+  },
+  {
+    "content": ". Linux and MacOS To upload a data file from the current directory on your local desktop machine to your /storage directory on '''pinnacle''': pawel@localdesktop$# scp localfile.dat pwolinsk@pinnacle.uark.edu:/storage/pwolinsk/ To download a data file from your /storage directory on '''pinnacle''' to the current directory on your local desktop machine: pawel@localdesktop$# scp pwolinsk@pinnacle.uark.edu:/storage/pwolinsk/remotefile.dat . Windows Windows OS does not include Secure Copy or Secure FTP tools",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 17,
+      "word_count": 64
+    }
+  },
+  {
+    "content": ". There are multiple file transfer clients available for download. The most popular command line client is pscp.exe available here: https:''the.earth.li/~sgtatham/putty/latest/x86/pscp.exe To transfer files using pscp.exe download and save pscp.exe to your Windows machine. Then open a terminal (i.e. Command Prompt, under \"Start->All Programs->Accessories->Command Prompt\") and specify the full path to the location of the downloaded pscp.exe file followed by two arguments and",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 17,
+      "word_count": 63
+    }
+  },
+  {
+    "content": ". Either one or both could specify a file a on remote machine (user@host:path_to_file) or a local file (path_to_file). For example: C:\\Users\\Pawel> c:\\Users\\Pawel\\Downloads\\pscp.exe filetoupload.txt pwolinsk@pinnacle.uark.edu: The code above uses secure copy protocol to upload a file \"filetoupload.txt\" to the home directory of user pwolinsk on pinnacle.uark.edu",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 17,
+      "word_count": 46
+    }
+  },
+  {
+    "content": ". Another popular windows transfer client (GUI) is WinSCP: https:''winscp.net/eng/download.php '''NOTE:''' Pinnacle, Trestles and Razor clusters all share the same main AHPCC storage. So transferring files to any one of the 3 clusters will make those files available on all clusters. Large Data Transfer (>100MB) GLOBUS [[https:''globus.org/]] is a service for secure, reliable research data management",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 17,
+      "word_count": 56
+    }
+  },
+  {
+    "content": ". It allows users to move, share, & discover data via a single interface using a web browser.​ GLOBUS is designed to move large data sets. scp, sftp, rsync have the advantage of being very simple and do not require any initial setup. However large data sets often fail to transfer correctly using these protocols. GLOBUS does require some initial setup but is much more reliable",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 17,
+      "word_count": 66
+    }
+  },
+  {
+    "content": ". It has many features, such as splitting the transfer into multiple simultaneous streams, encrypting the data in flight, automatically retransmitting data on network failure/timeouts, verifying data integrity after transfer. In addition our installation of GLOBUS is connected to the '''100Gb/s''' network (while our cluster login nodes used for scp/sftp/rsync are on the 10Gb/s network). GLOBUS service moves data between GLOBUS Endpoints",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 17,
+      "word_count": 62
+    }
+  },
+  {
+    "content": ". Each Endpoint is a server process running on a machine which can send and receive data. One such endpoint, named '''UARK-Pinnacle''', is set up on the Pinnacle cluster. It is a ''public'' endpoint (visible to all GLOBUS users), and accessible by anyone with an account on Pinnacle. To transfer data between your account on Pinnacle and your personal workstation/laptop you will need to set up a ''private'' GLOBUS endpoint, which is only visible and accessible by you",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 8,
+      "total_chunks": 17,
+      "word_count": 78
+    }
+  },
+  {
+    "content": ". This requires the installation of GLOBUS personal connect server on your workstation/laptop. GLOBUS personal connect server To install GLOBUS personal connect server: log into [[https:''globus.org]], by clicking on \"Log In\" button at the top right of the page. If your institution is listed in the drop down list of Organizations, select it and log in with your organization credentials. Otherwise, if you have a google account or ORCID ID, use one of those or click on the \"GLOBUS ID Sign in\"",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 17,
+      "word_count": 82
+    }
+  },
+  {
+    "content": ". You'll have an option to create a new GLOBUS ID. (This step only identifies you as a user of GLOBUS the service - it is not related to your Pinnacle account). after logging into the GLOBUS portal, click on the \"Endpoints\" in the left hand vertical menu",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 17,
+      "word_count": 48
+    }
+  },
+  {
+    "content": ". This will take you to a list of endpoints which you have used (list will be empty for new accounts) at the top right of the page click on \"Create a personal endpoint\" link, and follow the prompts to install, name and start your ''private'' GLOBUS endpoint on your workstation/laptop. (Make a note of the name you used for your endpoint). After completing the steps the \"Endpoint\" list in the GLOBUS portal will show your newly created endpoint on your workstation/laptop",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 17,
+      "word_count": 82
+    }
+  },
+  {
+    "content": ". If you click on it you will be able to browse your local files. This endpoint is only visible and available to your GLOBUS id. Connecting to UARK-Pinnacle Endpoint To transfer data between the ''private'' GLOBUS endpoint (which you just created) on your workstation/laptop and the ''public'' endpoint on Pinnacle we have to find and connect to both endpoints using the \"File Manager\" in the GLOBUS portal",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 17,
+      "word_count": 68
+    }
+  },
+  {
+    "content": ". Click on \"File Manager\" in the vertical menu on the right in the GLOBUS portal Near the top of the page in the \"Collection\" text entry type in 'UARK-Pinnacle'. As you start typing you will see a list of endpoints below which match the search string you are entering. Eventually you should see 'UARK-Pinnacle' endpoint in the list. Select it. You will then be asked to authenticate to use the endpoint. Click \"Continue\" and you'll be redirected to an AHPCC themed login page",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 17,
+      "word_count": 84
+    }
+  },
+  {
+    "content": ". Use your AHPCC account user name and password to log in. After a successful login you will see a window with a listing of your home directory on Pinnacle. Connecting to your personal Endpoint on workstation/laptop You are already connected to the ''public'' UARK-Pinnacle Endpoint and logged into your account on Pinnacle. To transfer files between your local workstation/laptop and UARK-Pinnacle endpoint, you will also need to find and open your ''private'' endopint",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 14,
+      "total_chunks": 17,
+      "word_count": 74
+    }
+  },
+  {
+    "content": ". If you already see both 'UARK-Pinnacle' and your private endpoint in the file manager in the GLOBUS portal you can drag and drop files between the windows in the file manager, which will start transfer of data. If not, you will have to find and connect to your ''private'' endpoint on your workstation/laptop: At the top right of the File Manager in the GLOBUS portal, in the Panels section click on the middle icon symbolizing 2 windows side by side",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 15,
+      "total_chunks": 17,
+      "word_count": 81
+    }
+  },
+  {
+    "content": ". In the empty window in the \"File Manager\" in the \"Collection\" text box enter the name of your ''private'' GLOBUS endpoint you created. Click on the name of your endpoint once it shows up in the list below to connect. ('''NOTE:''' the GLOBUS connect personal server has to be started on your workstation/laptop to connect to it via the GLOBUS portal). With both endpoints connected you can now drag and drop files between the endpoints.",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/storage/moving_data",
+      "title": "Moving data - Wiki_dchaffin",
+      "chunk_id": 16,
+      "total_chunks": 17,
+      "word_count": 76
+    }
+  },
+  {
+    "content": "Environment Modules, .bashrc Modules When multiple versions of software are installed, some method is needed to use the version you want to use. The [[http:''modules.sourceforge.net/|Modules]] package is the overwhelming choice of HPC centers for this. Modules is supplied on the system to manipulate the users's environment variables to run a choice of the needed programs and versions",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 23,
+      "word_count": 57
+    }
+  },
+  {
+    "content": ". The most important of these variables are ''$PATH'', telling the system where to find executable files such as ''matlab'' or ''mpirun'', and ''$LD_LIBRARY_PATH'', telling the system where to find shared libraries that an executable calls and requires. You can manipulate the environment variables yourself instead of calling modules, but generally there is no advantage in doing so. The four critical module commands are ''list'' (currently loaded),''avail'' (all available), ''load'', and ''purge''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 23,
+      "word_count": 72
+    }
+  },
+  {
+    "content": ". The combination purge/load clears all loaded modules and sets new ones: $ module list Currently Loaded Modulefiles: 1) intel/14.0.3 2) impi/5.0.0 $ module avail -------- /share/apps/modules/Modules/3.2.10/modulefiles ------------------------------------------------ dot gcc/4.9.1 impi/5.1.1 mkl/14.0.3 module-info mvapich2/2.1 openmpi/1.8.6 perl/5 gcc/4.7.2 impi/5.0.0 intel/14.0.3 module-git modules null openmpi/1.8.8 use.own $ module purge $ module load intel/14.0.3 impi/5.1.1 $ module list Currently",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 23,
+      "word_count": 56
+    }
+  },
+  {
+    "content": "intel/14.0.3 impi/5.1.1 $ module list Currently Loaded Modulefiles: 1) intel/14.0.3 2) impi/5.1.1 $ module purge $ module load intel/14.0.3 mkl/14.0.3 mvapich2/2.1 $ module list Currently Loaded Modulefiles: 1) intel/14.0.3 2) mkl/14.0.3",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 23,
+      "word_count": 31
+    }
+  },
+  {
+    "content": ". 2) mvapich2/2.1 ''module avail'' can be slow to load",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 23,
+      "word_count": 10
+    }
+  },
+  {
+    "content": ". A quicker way to see the top-level names only is (on any cluster, this is razor) $ ls /share/apps/modulefiles abinit cdhit flash idb mkl netcdf pindel reapr tophat abyss changa gadget ifort module-cvs null platform_mpi samtools transdecoder allpaths cmake gamess impi module-info nwchem pqs scipy trilinos augustus cplex gcc infernal modules open64 proj.4 sickle trinity bbmap crb-blast gdal intel mono opencv python siesta usearch bib cuda GenomeVISTA java moose openfoam qiime soapdenovo2 use.own blast",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 23,
+      "word_count": 75
+    }
+  },
+  {
+    "content": "moose openfoam qiime soapdenovo2 use.own blast cufflinks glpk last mothur openmpi qlogicmpi spades velvet blat dDocent gotoblas2 LIGGGHTS mpiblast orca qmcpack sra-tools ViennaRNA boost deepTools grass maker mpt os quast sunstudio visit bowtie dot gromacs matlab muscle parallel R swat wise2 bowtie2 emboss gurobi mcl mvapich pear randfold swig busco fastqc hdf5 migrate-n mvapich2 perl raxml symphony bwa fftw hmmer miRDeep ncl PGI rDock tcltk ''ls -R /share/apps/modulefiles | more'' gives a full list of",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 23,
+      "word_count": 75
+    }
+  },
+  {
+    "content": ". .bashrc A script file in each user's home directory called ''.bashrc'' also sets environment variables such as ''$PATH'' and ''$LD_LIBRARY_PATH'' at each login. Since the file name begins with a period, the file is \"hidden\" so it does not register by ''ls'' but does register by ''ls -a''. If you use a different shell than ''bash'' such as ''tcsh'', there will be an analogous file such as ''.cshrc'' which does the same functions in ''csh'' syntax",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 23,
+      "word_count": 77
+    }
+  },
+  {
+    "content": ". The default .bashrc loaded with a new account includes three ''module'' loads. You can and usually should edit this file to get the effect you want. $ cat ~/.bashrc",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 23,
+      "word_count": 30
+    }
+  },
+  {
+    "content": ". /etc/profile.d/env-modules.sh ulimit -s unlimited 2>/dev/null ulimit -l unlimited 2>/dev/null if using goto/mkl blas with mpi these should be set to 1 unless you want hybrid mpi/openmp export GOTO_NUM_THREADS=1 export OMP_NUM_THREADS=1 export MKL_NUM_THREADS=1 enter your modules here module load intel module load openmpi module load mkl [ -z \"$PS1\" ] && return PS1='/bin/hostname -s:whoami:echo $PWD | sed \"s=$HOME##\"$ ' alias ls='ls --color=auto' module list ''.bashrc'' is sourced at the beginning of each",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 23,
+      "word_count": 72
+    }
+  },
+  {
+    "content": "''.bashrc'' is sourced at the beginning of each interactive job",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 23,
+      "word_count": 10
+    }
+  },
+  {
+    "content": ". There is a similar file ''.bash_profile'' sourced at the beginning of each non-interactive job. In our setup, we source ''.bashrc'' from ''.bash_profile'' so that the files are effectively the same, thus reducing the maintenance effort, but you can separate them if necessary. Interactive or batch is determined in ''.bashrc'' by ''[ -z \"$PS1\" ] && return'' which drops out of the loop on batch runs, so commands following that are for interactive sessions only, like setting the value of the prompt ''$PS1''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 23,
+      "word_count": 83
+    }
+  },
+  {
+    "content": ". Commands towards the top of .bashrc are for both interactive and batch. You can add commands to ''.bash_profile'' for batch jobs only. For csh-users, module commands should operate identically under ''tcsh'' but they are generally untested. On multiple-node parallel jobs, ''.bashrc'' can do some unexpected things as the system spawns a shell on each node",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 14,
+      "total_chunks": 23,
+      "word_count": 56
+    }
+  },
+  {
+    "content": ". Here are some recommended module/.bashrc setups for different cases: ''' You run only one program, or all the programs you run use the same modules, or each uses different modules that don't conflict ''' Put the ''module load ...'' in ''.bashrc'', above ''[ -z...''. The same environment will be loaded from ''.bashrc'' for every interactive session, batch job, and MPI program if any",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 15,
+      "total_chunks": 23,
+      "word_count": 64
+    }
+  },
+  {
+    "content": ". Many modules, for instance ''R'' and ''matlab'' and ''python'', can be assumed to not conflict, though most of the very many combinations have not been tested. Modules that definitely do conflict are MPI modules, only one may be safely used at a time, and multiple versions of the same program, like ''gcc/4.7.1'' and ''gcc/4.9.1''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 16,
+      "total_chunks": 23,
+      "word_count": 55
+    }
+  },
+  {
+    "content": ". Multiple compilers, such as ''gcc'' and ''intel'' usually don't conflict, but for MVAPICH2 and OpenMPI, the compiler module is used to load the MPI module, so multiple compiler modules should be loaded in order (1) compiler module you want to use with MPI (2) MPI module (3) additional compiler module",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 17,
+      "total_chunks": 23,
+      "word_count": 51
+    }
+  },
+  {
+    "content": ". In some cases, gnu MPI programs using MKL libraries can want a library only available from the Intel compiler, so a combination like ''module load gcc/4.7.2 mkl/14.0.3 openmpi/1.8.8;module load intel/14.0.3'' may be necessary. The last ''intel/14.0.3'' may show a harmless warning message",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 18,
+      "total_chunks": 23,
+      "word_count": 43
+    }
+  },
+  {
+    "content": ". ''' You use different (conflicting) modules for different programs, but only run single-node batch jobs ''' If you put ''module load ...'' in your ''.bashrc'', every interactive session and batch and MPI thread will load that, which won't be good if it's a slave compute nodes loading the wrong MPI version. Delete or comment out (add leading \"#\" to) the ''module load ...'' in ''.bashrc''. Put the relevant ''module load ...'' in your batch scripts after the ''#PBS'' statements, for example: PBS ..",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 19,
+      "total_chunks": 23,
+      "word_count": 84
+    }
+  },
+  {
+    "content": ". PBS -l node=1:ppn=12 module purge module load R openmpi cd $PBS_O_WORKDIR R < myprog.R --nosave --vanilla In this case, for interactive sessions such as compiling, type the relevant ''module load ...'' in your session before work. ''' You use different (conflicting) modules for different programs, and also run multi-node MPI jobs ''' This is a more difficult case. The first two solutions won't always work",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 20,
+      "total_chunks": 23,
+      "word_count": 66
+    }
+  },
+  {
+    "content": ". The first two solutions won't always work. If a module is set in a batch script using multiple nodes, the module definitely applies to the MPI processes running in the first or \"master\" compute node (usually the first and lowest numbered assigned node in our batch configuration) but does not necessarily apply to the \"slave\" compute nodes, depending how different MPI types issue remote threads. Multiple nodes imply MPI is being used, and the solution varies by MPI type",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 21,
+      "total_chunks": 23,
+      "word_count": 80
+    }
+  },
+  {
+    "content": ". A certain form of the ''mpirun'' statement for each MPI type is required. See the [[MPI|MPI]] article for more details.",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/environment_modules",
+      "title": "Environment modules - Wiki_dchaffin",
+      "chunk_id": 22,
+      "total_chunks": 23,
+      "word_count": 21
+    }
+  },
+  {
+    "content": "Python using Conda/Pip/Jupyter Python has become one of the most popular applications or programming languages in use at AHPCC. In practice, the primary use case for Python is using the thousands of prewritten Python packages(1), and that requires a package manager. (1) also called libraries, functions, modules. We try to avoid the term \"modules\" here because of confusion with unrelated lmod/environment modules used to select software versions. AHPCC supports conda and pip package managers",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 18,
+      "word_count": 74
+    }
+  },
+  {
+    "content": ". AHPCC supports conda and pip package managers. conda is easier to integrate with HPC. pip is more complete for obscure libraries. The poetry pip-based installer is being tested. AHPCC also supports jupyter, a GUI for interactive Python which can be used with any package manager. jupyter like other GUIs is most easily used from the portal. Python has many packages with many versions which can result in conflicts which need to be resolved by the package manager",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 18,
+      "word_count": 78
+    }
+  },
+  {
+    "content": ". A customized env is recommended for all but the simplest use cases. Our default process is to begin with a conda base virtual env for conda,pip, and combined installations. The system managers have installed multiple versions of a conda base environment which approximates the miniconda installation. Loading the Python/Conda environment As with most AHPCC installed applications we use lmod/environment modules to allow users to select a particular version of Python and Conda to be used in the session",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 18,
+      "word_count": 79
+    }
+  },
+  {
+    "content": ". Because of the licensing change (explained in the next section) the the recomended version of python/conda is Miniforge version 24.11.3. To load it: module load python/miniforge-24.11.3 NOTE Both lmod/environment modules and Conda use the same environmental variables to affect the behaviour of the shell. As a result they are often in conflict with each other. To avoid any unexpected behaviour please load any additional needed modules before loading the python/conda module",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 18,
+      "word_count": 72
+    }
+  },
+  {
+    "content": ". Conda Licensing Current versions of AHPCC modules are based on the (fully free) miniforge installer instead of the mostly similar and partially free anaconda or miniconda installers. This is because the miniconda and anaconda installers use the default repo that is not licensed for academic research see license",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 18,
+      "word_count": 49
+    }
+  },
+  {
+    "content": ". System and user conda installations under the currently in-progress operating system and storage upgrades will be monitored for compliance, and users will be asked to confirm that they are using default installations only for academic classwork, and to take responsibility for license consequences. To keep from using unlicensed software, please load a miniforge module and change your .condarc to eliminate the default channel",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 18,
+      "word_count": 64
+    }
+  },
+  {
+    "content": ". Other recommended options are shown, use your userid in _dirs: c1331:rfeynman:$ cat ~/.condarc channels: - conda-forge - bioconda - nvidia pkgs_dirs: - /home/rfeynman/.conda/pkgs envs_dirs: - /home/rfeynman/.conda/envs channel_priority: flexible solver: libmamba pip_interop_enabled: true You can determine the repo of previously installed software using conda list. This excerpt of the output shows software installed from default (blank), conda-forge, and pytorch repos",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 18,
+      "word_count": 60
+    }
+  },
+  {
+    "content": ". tensorflow 1.14.0 hc3e5e64_0 conda-forge tensorflow-base 1.14.0 py36hc3e5e64_0 conda-forge tensorflow-estimator 1.14.0 py36h5ca1d4c_0 conda-forge tensorflow-gpu 1.14.0 h0d30ee6_0 ​ termcolor 1.1.0 pyhd8ed1ab_3 conda-forge terminado 0.12.1 py36h5fab9bb_0 conda-forge testpath 0.6.0 pyhd8ed1ab_0 conda-forge tk 8.6.13 noxft_h4845f30_101 conda-forge torchaudio 0.9.1 py36 pytorch Support for new envs In many cases it is best to write HPC-SUPPORT and ask for a custom env",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 8,
+      "total_chunks": 18,
+      "word_count": 56
+    }
+  },
+  {
+    "content": ". They have done many and can usually do it quickly and correctly. Just point out the location of your python code in the cluster file system. Creating your own env Start with determining the latest version of miniforge, loading this version's base env with module load, and listing the envs known to this version.",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 18,
+      "word_count": 55
+    }
+  },
+  {
+    "content": ". On rare occasions, an older base env will be preferred to create an env for libraries that have not been updated in several years, as the current version would have too many packages that would need to be rolled back, complicating the installation. The conda env list will show envs recognized for this base env, which will include those in the system area and those in your area, if you have created a ~/.conda directory so that you can create your own envs",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 18,
+      "word_count": 84
+    }
+  },
+  {
+    "content": ". AHPCC suggests that you identify them with the module or miniforge version used to create them to ensure compatibility. Then you can create and activate your env. The bash header should reflect the env change from base to your new env. Here we assume you have already started a minimal single-core cloud job, since the login nodes are not suited for compilation",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 18,
+      "word_count": 63
+    }
+  },
+  {
+    "content": ". c1331:rfeynman:$ grep miniforge /share/apps/modulelist python/miniforge-24.3.0 c1331:rfeynman:$ module load python/miniforge-24.3.0 (base) c1331:rfeynman:$ conda env list conda environments: idp /home/rfeynman/.conda/envs/idp base * /share/apps/python/miniforge-24.3.0 bertopic2-el7-24.3.0 /share/apps/python/miniforge-24.3.0/envs/bertopic2-el7-24.3.0 fastqc-24.3.0 /share/apps/python/miniforge-24.3.0/envs/fastqc-24.3.0 hyphy-24.3.0 /share/apps/python/miniforge-24.3.0/envs/hyphy-24.3.0 mtbseq-24.3.0",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 18,
+      "word_count": 29
+    }
+  },
+  {
+    "content": "mtbseq-24.3.0 /share/apps/python/miniforge-24.3.0/envs/mtbseq-24.3.0 (base) c1331:rfeynman:$ (base) c1331:rfeynman:$ conda create -n myenv-24.3.0 Channels: - conda-forge - bioconda - nvidia Platform: linux-64 Collecting package metadata (repodata.json): done Solving environment: done Package Plan environment location: /home/rfeynman/.conda/envs/myenv-24.3.0 Proceed ([y]/n)? y Preparing transaction: done Verifying transaction: done Executing transaction: done To activate this environment, use $ conda",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 18,
+      "word_count": 51
+    }
+  },
+  {
+    "content": "done To activate this environment, use $ conda activate myenv-24.3.0 To deactivate an active environment, use $ conda deactivate (base) c1331:rfeynman:$ conda activate myenv-24.3.0 (myenv-24.3.0) c1331:rfeynman:$ Modifying your env conda and pip are mostly but not completely interoperable",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 14,
+      "total_chunks": 18,
+      "word_count": 38
+    }
+  },
+  {
+    "content": ". AHPCC recommends you install everything you can first withconda, then add pip installs if necessary. Sample commands are (note conda using one = for versions and pip using two): conda install pip (necessary to get a current pip version before using pip) conda install jupyter-client jupyterlab conda install conda-forge::openssl=1.1.1a keras-gpu pip install nvidia-cudnn-cu12==9.1.0.70 AHPCC recommends that you do not use pip --user which will use an installation location not compatible with conda envs",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 15,
+      "total_chunks": 18,
+      "word_count": 74
+    }
+  },
+  {
+    "content": ". pip installs under conda venvs should show up in both conda list (with repo of pypi) and pip list. (myenv-24.3.0) c1331:feynman:$ pip install nvidia-cudnn-cu12==8.9.7.29 Collecting nvidia-cudnn-cu12==8.9.7.29 ..",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 16,
+      "total_chunks": 18,
+      "word_count": 28
+    }
+  },
+  {
+    "content": ". Successfully installed nvidia-cublas-cu12-12.6.1.4 nvidia-cuda-nvrtc-cu12-12.6.68 nvidia-cudnn-cu12-8.9.7.29 (myenv-24.3.0) c1331:feynman:$ conda list | grep cudnn packages in environment at /home/feynman/.conda/envs/myenv-24.3.0: nvidia-cudnn-cu12 8.9.7.29 pypi_0 pypi (myenv-24.3.0) c1331:feynman:$ pip list | grep cudnn nvidia-cudnn-cu12 8.9.7.29 (myenv-24.3.0) c1331:feynman:$",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/applications/conda",
+      "title": "Conda - Wiki_dchaffin",
+      "chunk_id": 17,
+      "total_chunks": 18,
+      "word_count": 33
+    }
+  },
+  {
+    "content": "MPI The great majority of multi-node programs in HPC (as well as many single-node programs) use the MPI (Message Passing Interface) parallel software [[https:''www.mcs.anl.gov/research/projects/mpi/]]. There are many possible options in configuring MPI for a particular set of hardware (the help file ./configure --help for Open MPI is about 700 lines), so a very particular setup is needed for best performance. Fortunately a single setup can be used for many applications",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 22,
+      "word_count": 70
+    }
+  },
+  {
+    "content": ". The most common MPI variants in Linux are Open MPI, MVAPICH, and Intel MPI. The last two are both derived from earlier ''mpich'' and are ABI compatible so that \"mpirun/mpiexec\" from either MVAPICH or Intel MPI can be used to execute programs compiled with eith MVAPICH or Intel MPI. Open MPI is not ABI compatible with either. but in most cases any of the three toolsets can be used (all the way through, compile and run) with a standard-conforming source file",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 22,
+      "word_count": 82
+    }
+  },
+  {
+    "content": ". Usually one MPI variant will work a little better on a particular program. Modules for currently supported versions are ''openmpi/4.1.4, mvapich2/7.3.2, impi/19.0.5''. In our configuration, the open-source MPI versions openmpi and mvapich2 are compiled for a particular compiler. So a compiler module should be specified before the MPI module to let the module know which code path to use",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 22,
+      "word_count": 60
+    }
+  },
+  {
+    "content": ". Example compiler modules are ''gcc/11.2.1, intel/19.0.5, nvhpc/22.7'' for Gnu, Intel proprietary, and PGI compilers respectively. Each has c/fortran/c++ compilers. See [[compilers]]. The Intel proprietary compiler (as opposed to the newer Intel clang compiler) has run-time scripts to match to a given compiler, but we ask at module load time for (compiler) (mpi version) the same way as openmpi and mvapich",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 22,
+      "word_count": 61
+    }
+  },
+  {
+    "content": ". Many HPC centers pass slurm directives (with default modules) directly to MPI like this, which has the virtue of simplicity though lacking in control. In these examples only the slurm commands relating directly to MPI are included, though others are also required",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 22,
+      "word_count": 43
+    }
+  },
+  {
+    "content": ". SBATCH --nodes=4 SBATCH --tasks-per-node=16 SBATCH --cpus-per-task=2 srun ./my_MPI_executable This program is intended by the slurm commands to be executed on 4 nodes, with 16 MPI processes per node, and 2 available threads (cpus in slurm speak) per MPI process. In most cases, to maximize the CPU utilization, ( tasks-per-node x cpus-per-task ) should equal the number of physical cores in each node (mostly 32 or 64 at AHPCC)",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 22,
+      "word_count": 69
+    }
+  },
+  {
+    "content": ". Sometimes this can't be maintained, usually because either 1) that many MPI tasks would require more memory than the node has, or 2) the computational grid is tied to a certain number of MPI tasks that doesn't equal what's available on the node. AHPCC leaves a little more manual control in the process as shown below. A program has been compiled using both MPI (explicit) and OpenMP (multithreaded) parallelization, and we will run all three MPI variants one after the other",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 22,
+      "word_count": 82
+    }
+  },
+  {
+    "content": ". Unfortunately the exec/run commands are just a little different for each variant. As is the usual case, we are trying to make sure that MPI processes are spread evenly across the nodes, using -ppn (processes-per-node) in mvapich and impi, and -np (total-tasks) and --map-by node in openmpi. We are also trying to make each MPI task execute with two OpenMP threads, which requires each MPI task to see an environment variable ''OMP_NUM_THREADS''",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 8,
+      "total_chunks": 22,
+      "word_count": 73
+    }
+  },
+  {
+    "content": ". Each version is specified differently, ''OMP_NUM_THREADS=2'' in mvapich, ''-x OMP_NUM_THREADS=2'' in openmpi, and ''genv OMP_NUM_THREADS 2'' (no equals sign) in impi. In addition, openmpi often needs the environment variables $PATH and $LD_LIBRARY_PATH to be passed to processes with '' x ''. It's easier just to specify it than figure out when you need it. Every slurm job generates a hostfile (a list of the hosts allocated for the job) in the job scratch directory as shown",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 22,
+      "word_count": 77
+    }
+  },
+  {
+    "content": ". But you don't need it unless it's a multi-node job",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 22,
+      "word_count": 11
+    }
+  },
+  {
+    "content": ". SBATCH --nodes=4 SBATCH --tasks-per-node=16 SBATCH --cpus-per-task=2 omp_threads=$SLURM_CPUS_PER_TASK mpi_pernode_tasks=$SLURM_NTASKS_PER_NODE mpi_total_tasks=$SLURM_NTASKS mvapich module purge;module load gcc/11.2.1 impi/19.0.5 mpiexec -ppn $mpi_pernode_tasks -hostfile /scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} \\ OMP_NUM_THREADS=$omp_threads ./my_mvapich_omp_executable openmpi module purge;module load gcc/11.2.1 openmpi/4.1.4 mpiexec -np $mpi_tasks --map-by node -hostfile",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 22,
+      "word_count": 36
+    }
+  },
+  {
+    "content": "mpiexec -np $mpi_tasks --map-by node -hostfile /scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} \\ -x LD_LIBRARY_PATH -x PATH -x OMP_NUM_THREADS=$omp_threads ./my_openmpi_omp_executable impi module purge;module load gcc/11.2.1 impi/19.0.5 mpiexec -ppn $mpi_pernode_tasks -hostfile /scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} \\ -genv OMP_NUM_THREADS $omp_threads ./my_impi_omp_executable Single-node MPI runs are easier to specify as you usually just need mpiexec/mpirun, the number of processes, and",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 22,
+      "word_count": 49
+    }
+  },
+  {
+    "content": "need mpiexec/mpirun, the number of processes, and the name of the executable",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 22,
+      "word_count": 12
+    }
+  },
+  {
+    "content": ". For a little more realistic example we will use \"osu_bw.c\", which measures the bandwidth of the system interconnect. The output only makes sense for two MPI tasks across either one or two nodes, though in real computation, shared memory is faster, so you almost always want to fill local cores before allocating a second node. In the first \"mpiexec\" run, with no hostfile specified, MPI will put all the tasks asked for on the first (or the current, if interactive) node",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 14,
+      "total_chunks": 22,
+      "word_count": 82
+    }
+  },
+  {
+    "content": ". The resulting bandwidth of about 19 GB/s is then measured for this particular hardware for shared memory. In the second run, we force it to distribute (with openmpi map-by) the processes across the nodes, so the resulting bandwidth is that of the network EDR Infiniband (about 100 Gb/s or 12 GB/s). In the third case, we specify a hostfile but we don't force it to spread the tasks across nodes. You can see by the measured bandwidth of shared memory that it did not spread the tasks",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 15,
+      "total_chunks": 22,
+      "word_count": 88
+    }
+  },
+  {
+    "content": ". In an actual run, this usually puts all the tasks on the first node and drastically reduces performance. So spreading by host should usually be done",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 16,
+      "total_chunks": 22,
+      "word_count": 27
+    }
+  },
+  {
+    "content": ". SBATCH --nodes=2 SBATCH --tasks-per-node=1 SBATCH --cpus-per-task=1 hostfile=/scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} module load gcc/11.2.1 openmpi/4.1.4 mpicc osu_bw.c mpiexec -np 2 ./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 19409.270824 mpiexec -np 2 -hostfile $hostfile --map-by node ./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 12167.945917 mpiexec -np 2 -hostfile hostfile ./a.out OSU MPI Bandwidth Test (Version 2.2) Size",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 17,
+      "total_chunks": 22,
+      "word_count": 61
+    }
+  },
+  {
+    "content": "./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 18383.474371 Here we make a similar run with mvapich2 and a newer 64-core node",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 18,
+      "total_chunks": 22,
+      "word_count": 25
+    }
+  },
+  {
+    "content": ". The shared-memory bandwidth is considerably higher, though the network bandwidth is about the same (a cost-saving decision made at acquisition time). Repeating with openmpi, it benchmarks for this problem considerably better than mvapich, though you don't usually see very much difference in full applications",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 19,
+      "total_chunks": 22,
+      "word_count": 45
+    }
+  },
+  {
+    "content": ". SBATCH --nodes=2 SBATCH --tasks-per-node=1 SBATCH --cpus-per-task=1 hostfile=/scratch/${SLURM_JOB_ID}/machinefile_${SLURM_JOB_ID} module purge module load gcc/11.2.1 mvapich2/2.3.7 mpicc osu_bw.c mpiexec -ppn 2 ./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 22325.640419 mpiexec -ppn 1 -hostfile $hostfile ./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 12208.926829 module purge module load gcc/11.2.1 openmpi/4.1.4 mpicc osu_bw.c mpiexec -np 2 ./a.out",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 20,
+      "total_chunks": 22,
+      "word_count": 60
+    }
+  },
+  {
+    "content": "mpicc osu_bw.c mpiexec -np 2 ./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 44016.948025 mpiexec -np 2 --map-by node -hostfile $hostfile ./a.out OSU MPI Bandwidth Test (Version 2.2) Size Bandwidth (MB/s) 1048576 11316.488573",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/mpi",
+      "title": "Mpi - Wiki_dchaffin",
+      "chunk_id": 21,
+      "total_chunks": 22,
+      "word_count": 36
+    }
+  },
+  {
+    "content": "Compiling and MPI Compiler Modules Gnu (all gnu compilers by devtools or AHPCC,gcc/g++/gfortran) gcc/4.8.5, 7.3.1, 8.3.1, 8.4.0, 9.3.1 Version 4.8.5 is the base gcc rpm installation with Centos 7. The module does nothing but satisfies conditions for a compiler module by an MPI module (see below). It is out-of-date and we don't recommend it for most purposes. Versions 7.3.1, 8.3.1, 9.3.1 are RedHat devtools distributions with debugger,eclipse,etc",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 14,
+      "word_count": 67
+    }
+  },
+  {
+    "content": ". Version 8.4.0 is a gcc/g++/gfortran distribution compiled by us. It is just the compiler and is less complete than the devtools distribution. It is most useful as a runtime module for a program (particularly anaconda) that needs a reasonably up-to-date libstdc++.so.6, which is not updated in devtools and can be a problem when linked by a library asking for newer CXXABI. Gnu7,Gnu8 OpenHPC versions of gnu compilers. gnu7/7.3.0, gnu8/8.3.0",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 14,
+      "word_count": 70
+    }
+  },
+  {
+    "content": ". gnu7/7.3.0, gnu8/8.3.0. These are prerequisites to OHPC MPI and do have updated libstdc++.so.6. We only have the application program rpms installed for gnu8. Applications dependent on the compiler are gsl,hdf5,metis,openblas,plasma, and scotch. Applications dependent on compiler and MPI are boost,hypre,mfem,mumps,netcdf-cxx,netcdf-fortran,omb,opencoarrays, petsc,phdf5,pnetcdf,ptscotch,mpi4py,scalapack,slepc,superlu, and trilinos",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 14,
+      "word_count": 44
+    }
+  },
+  {
+    "content": ". Intel (all intel compilers,icc/icpc/ifort) intel/14.0.3, 16.0.1, 17.0.4, 17.0.7, 18.0.1, 18.0.2, 19.0.4 , 19.0.5, 20.0.1, 20.0.4 Multiple versions are mostly for backwards compatibility. With modern Intel hardware, the latest Intel compiler is usually recommended. We recommend 14.0.3 for trestles AMD Bulldozer nodes and 19.0.5 for Pinnacle AMD Epyc nodes. PGI (pgcc,pgc++,pgf95) PGI/2016, 2016.5, 2017, 18.4, 18.10, 19.4. Superseded by NVidia HPC SDK",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 14,
+      "word_count": 62
+    }
+  },
+  {
+    "content": ". Superseded by NVidia HPC SDK. NVidia nvhpc/20.7, the HPC SDK, loads the LLVM-based Cuda compiler (nvcc) as well as Cuda libraries, PGI-based compilers (pgcc,pgc++,pgf95) and an OpenMPI-based mpi with PGI (mpicc,mpic++,mpif90) cuda/5.5 through 11.1 loads nvcc and Cuda libraries. Oracle sunstudio/12.6 loads (suncc,sunCC,sunf95) Clang clang 3.4.2-9 is the older base version installed by rpm. clang/5.0.1 (clang,clang++,no flang) is the devtoolset-7 version",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 14,
+      "word_count": 62
+    }
+  },
+  {
+    "content": ". AMD aocc/2.3.0 is AMD's LLVM-based compiler (clang,clang++,flang) MPI Modules OpenMPI and MVAPICH are compiled with the compilers they will be used with. Intel MPI and Platform MPI have runtime code to use either compiler. It would be possible to compile compiler-MPI versions for PGI/Oracle/Clang but we have not done so",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 14,
+      "word_count": 51
+    }
+  },
+  {
+    "content": ". OpenHPC modules gnu8/openmpi3/3.1.4,gnu8/mvapich2/2.3.2, gnu8/impi/2019.9.304 are available and have the prerequisite gnu8/8.3.0 modules intel/openmpi3/3.1.4,intel/mvapich2/2.3.2, and intel/impi/2019.9.304 are available and have the prerequisite intel/19.0.5 AHPCC installed modules mvapich2/2.1, 2.2, 2.3.2, 2.3.4 modules openmpi/1.8.8, 2.0.1, 3.0.3, 4.0.4, 4.1.0 are available and have a prerequisite of a gcc or intel compiler",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 14,
+      "word_count": 48
+    }
+  },
+  {
+    "content": ". Commercial modules impi/5.0.0, 5.1.1, 5.1.2, 17.0.4, 17.0.7, 18.0.1, 18.0.2, 19.0.4, 19.0.5, 20.0.1, 20.0.4 and platform_mpi/9.1.2 are available and have a prerequisite of a gcc or intel compiler. NVidia HPCx modules hpcx/openmpi-2.4.1.0,openmpi-2.8.0,openmpi-mt-2.4,openmpi-mt-2.8 are available and have a prerequisite of a gcc compiler. Notes.1 The AHPCC version of IMPI and the OpenHPC version behave differently",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 8,
+      "total_chunks": 14,
+      "word_count": 54
+    }
+  },
+  {
+    "content": ". AHPCC follows the Intel installation default for IMPI with Intel compiler in that \"mpiicc,mpiicpc,mpiifort\" call Intel compilers, while \"mpicc,mpic++,mpif90\" call GNU compilers. In OpenHPC both commands call Intel compilers. This can give very different results in a script. (In OpenMPI/MVAPICH2, only \"mpicc,mpic++,mpif90\" are defined and they call the compiler loaded before MPI)",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 14,
+      "word_count": 53
+    }
+  },
+  {
+    "content": ". $ module reset;module load intel/19.0.5 intel/impi/2019.9.304 $ mpicc -v icc version 19.0.5.281 (gcc version 4.8.5 compatibility) $ module reset;module load intel/19.0.5 impi/19.0.5 $ mpicc -v gcc version 4.8.5 20150623 (Red Hat 4.8.5-44) (GCC) $ Notes.2 The Intel icpc compiler uses header files from the GNU compiler, so the default will be the old header files from the 4.8.5 compiler. It is common for c++ codes such as LAMMPS to expect modern header files",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 14,
+      "word_count": 74
+    }
+  },
+  {
+    "content": ". If using icpc for its performance benefits, a newer gcc compiler should be loaded (last, which in module terms means first in the search paths). The MPI modules expect exactly one compiler to be preloaded, so the order is significant. This will load Intel icpc and modern header files: module load intel/19.0.5 mvapich2/2.3.2 gcc/9.3.1 At the time of the MPI module loading, the compiler is defined as intel so the intel version of mvapich2 is loaded",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 14,
+      "word_count": 77
+    }
+  },
+  {
+    "content": ". Notes.3 In a reversal of the previous case, you may find that Intel OpenMP libraries are needed with GNU, especially if the Intel MKL libraries and threaded functions are called. In a pure gcc compilation, the GNU OpenMP library libgomp should suffice and be automatically loaded in an OpenMP program. But Intel libirc and libiomp5 may be needed, especially if called by MKL, and are only supplied by the Intel compilers",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 14,
+      "word_count": 72
+    }
+  },
+  {
+    "content": ". A module command similar to this may be necessary for the system to find the libraries: mnodule load gcc/8.3.1 openmpi/4.1.0 mkl/19.0.5 intel/19.0.5",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/compiling",
+      "title": "Compiling - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 14,
+      "word_count": 23
+    }
+  },
+  {
+    "content": "AHPCC GPU Nodes This describes the NVidia GPU nodes on the Razor cluster and how to use them. Hardware and Queues There are nine NVidia GPU nodes. Five have dual Intel E5520 2.27 GHz CPUs, 12 GB main memory, and dual NVidia GTX 480 GPUs. One has dual Intel E5-2630v3 2.40 GHz CPUs, 64 GB main memory, and dual NVidia K40 Tesla GPUs. Three new condo nodes have dual E5-2650v4 2.20 GHz cpus, 128 GB main memory, and dual NVidia K80 Tesla GPUs",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 1,
+      "total_chunks": 19,
+      "word_count": 83
+    }
+  },
+  {
+    "content": ". The GTX 480 has 1.35 TFlops SP (Single Precision) and 0.17 TFlops DP (Double Precision), so is only meaningfully faster than a CPU for single-precision workloads. The K40 has 4.3 TFlops SP and 1.4 Tflops DP, and also has ECC memory for better computational reliability. The K80 has 4.25 TFlops SP/1.45 DP with ECC on each of four logical GPUs. The GTX 480,K40,K80 have Nvidia Compute Capability 2.0,3.5,3.7 respectively. The five GTX 480 nodes are accessed through the gpu8core queue with a 72 hour time limit",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 2,
+      "total_chunks": 19,
+      "word_count": 87
+    }
+  },
+  {
+    "content": ". The K40 node has a gpu16core queue with a 72 hour time limit, and a run limit of one job. There is a shortgpu16core queue for the one K40 or three K80 nodes (which actually have 24 cores) with a 6 hour time limit, and a run limit of one job. Many programs that use GPUs assume a single GPU and/or do not properly use cudasetdevice(), so the default mode for these dual-GPU nodes is half a node or a quarter of a K80 node using one GPU",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 3,
+      "total_chunks": 19,
+      "word_count": 89
+    }
+  },
+  {
+    "content": ". The GPUs are set to \"Exclusive Process mode\" (nvidia-smi -c 3) at boot time so that they will work correctly with independent programs that assume a single GPU, or have no provision for multiple GPUs. If two single-GPU programs are run on a dual-GPU node in \"default mode\" (nvidia-smi -c 0), they both share GPU 0 while GPU 1 sits idle. Usually \"Exclusive Process mode\" works well",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 4,
+      "total_chunks": 19,
+      "word_count": 68
+    }
+  },
+  {
+    "content": ". Usually \"Exclusive Process mode\" works well. See [[https:''bugs.schedmd.com/show_bug.cgi?id=1458]] and [[https:''www.microway.com/hpc-tech-tips/nvidia-smi_control-your-gpus/]]. User accounts can sudo /usr/bin/nvidia-smi {options} If you reset mode with ''-c {0-2}'', please reset ''-c 3'' at the end of the job",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 5,
+      "total_chunks": 19,
+      "word_count": 34
+    }
+  },
+  {
+    "content": ". Most CUDA programs follow one of three programming models: (1) often older programs assume a single GPU and ignore cudasetdevice(), so devices=1; (2) some programs count the available GPUs and use them all, and devices=all; (3) MPI programs often match a single GPU with a single MPI process (who may also be CPU multi-threaded), so devices=MPI processes per node. You should select your CPU cores accordingly to get a known number of GPUs",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 6,
+      "total_chunks": 19,
+      "word_count": 74
+    }
+  },
+  {
+    "content": ". Users may select either a half node (ppn=4 on 8 core and ppn=8 on 16 core), a quarter or half K80 node (ppn=6 pr 12 on 24 core), or a full node (ppn=the number of CPU cores). One of the following conditions is required to select a full node:(1) use multiple GPUs; or (2) use more than half the main memory. Jobs that take up a full node and don't meet these conditions are subject to cancellation",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 7,
+      "total_chunks": 19,
+      "word_count": 78
+    }
+  },
+  {
+    "content": ". If your program takes the number of GPUs as an input, remember that K80s in the condo nodes are essentially each two K20X in a single package, so the operating system sees 4 GPUs out of two K80s. There is a system script on each gpu node which detects the available unused GPU devices by calling ''nvidia-smi'' and parsing the output",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 8,
+      "total_chunks": 19,
+      "word_count": 62
+    }
+  },
+  {
+    "content": ". This script can be called, below in backticks, and supplied to the environment variable CUDA_VISIBLE_DEVICES to set the devices for your program: export CUDA_VISIBLE_DEVICES=/share/apps/bin/nvidia-available-devices.sh 2 Script options are numbers 1 to 4 for that many devices, and blank for maximum available. Output of the script saved in the environment variable will be a comma-separated string of currently unused devices, with 1 to 4 elements",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 9,
+      "total_chunks": 19,
+      "word_count": 65
+    }
+  },
+  {
+    "content": ". echo $CUDA_VISIBLE_DEVICES 2,3 If the above variable is set before running your Cuda program, the given devices will be assigned to program devices 0 to n-1. How do I tell how many GPUs my binary program uses? Run it on a full node and login to the gpu compute node in a second terminal. Here photoscan uses both GPUs as shown in the \"Processes\" table, but is not doing much at this time as shown by the near-idle power usage",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 10,
+      "total_chunks": 19,
+      "word_count": 81
+    }
+  },
+  {
+    "content": ". sudo /usr/bin/nvidia-smi Fri Feb 10 16:17:30 2017 +-----------------------------------------------------------------------------+ {| class=\"wikitable sortable\" border=1 | NVIDIA-SMI 367.48 Driver Version: 367.48 |- | -------------------------------+----------------------+----------------------+ |- | GPU Name Persistence-M || Bus-Id Disp.A || Volatile Uncorr. ECC |- | Fan Temp Perf Pwr:Usage/Cap || Memory-Usage || GPU-Util Compute M",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 11,
+      "total_chunks": 19,
+      "word_count": 46
+    }
+  },
+  {
+    "content": ". |- | ###############################+######################+###################### |- | 0 Tesla K40c Off || 0000:81:00.0 Off || 0 |- | 31% 63C P0 70W / 235W || 1091MiB / 11439MiB || 0% Default |- |} +-------------------------------+----------------------+----------------------+ {| class=\"wikitable sortable\" border=1 | 1 Tesla K40c Off || 0000:82:00.0 Off || 0 |- | 33% 71C P0 65W / 235W || 905MiB / 11439MiB || 0% Default |- |} +-------------------------------+----------------------+----------------------+",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 12,
+      "total_chunks": 19,
+      "word_count": 65
+    }
+  },
+  {
+    "content": "+-----------------------------------------------------------------------------+ {| class=\"wikitable sortable\" border=1 | Processes: GPU Memory |- | GPU PID Type Process name Usage |- | ############################################################################# |- | 0 32738 C /share/apps/photoscan-pro/1.2.6/photoscan 1091MiB |- | 1 32738 C /share/apps/photoscan-pro/1.2.6/photoscan 905MiB |- |} +-----------------------------------------------------------------------------+ Software module cuda/7.5 is the",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 13,
+      "total_chunks": 19,
+      "word_count": 42
+    }
+  },
+  {
+    "content": "Software module cuda/7.5 is the default cuda module, with newer 8.0 and older 2.2,2.3,3.2,4.1,4.2,5.0,and 5.5 also available",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 14,
+      "total_chunks": 19,
+      "word_count": 17
+    }
+  },
+  {
+    "content": ". In most cases you will want the latest version. Software is installed on common areas, should not be dependent on hardware, and it is not necessary to be logged into GPU nodes to compile, with the exception of the node-locked Portland compiler. In most cases when using nvcc it works best to use relatively modern Gnu compiler modules with Cuda (such as gcc/4.9.1). PGI Thre free academic development version of the PGI compiler is installed on the node controlled by the gpu16core/shortgpu16core queues",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 15,
+      "total_chunks": 19,
+      "word_count": 84
+    }
+  },
+  {
+    "content": ". Please follow the [[http:''www.pgroup.com/products/uni-dev-faq.htm#what_it_is|License Conditions]]. A usage example follows from the May '16 Nvidia workshop which shows OpenMP versions running on the CPU and a (much faster) OpenACC version running on the GPU. The PGI development compiler is limited to 4 OpenMP threads",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 16,
+      "total_chunks": 19,
+      "word_count": 44
+    }
+  },
+  {
+    "content": ". razor-l3$ qsub -I -q shortgpu16core -l nodes=1:ppn=8 -l walltime=6:00:00 compute0805$ module purge compute0805$ module load PGI/2016 compute0805$ cd src compute0805$ tar zxf /share/apps/cuda/class/workshop/openacc_CUNY.tgz compute0805$ cd openacc-workshop/exercises/004-laplace2D-profiling compute0805$ sed -i 's/1000;/200;/' laplace2d.c compute0805$ make compute0805$ export OMP_NUM_THREADS=1 compute0805$ ./laplace2d_omp Jacobi relaxation Calculation: 4096 x 4096 mesh 0, 0.250000 100, 0.002397 total:",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 17,
+      "total_chunks": 19,
+      "word_count": 51
+    }
+  },
+  {
+    "content": "4096 x 4096 mesh 0, 0.250000 100, 0.002397 total: 18.076966 s compute0805$ export OMP_NUM_THREADS=4 compute0805$ ./laplace2d_omp Jacobi relaxation Calculation: 4096 x 4096 mesh 0, 0.250000 100, 0.002397 total: 7.715069 s compute0805$ ./laplace2d_acc Jacobi relaxation Calculation: 4096 x 4096 mesh 0, 0.250000 100, 0.002397 total: 1.175254 s",
+    "metadata": {
+      "url": "http://130.184.31.14:8443/programming/gpu",
+      "title": "Gpu - Wiki_dchaffin",
+      "chunk_id": 18,
+      "total_chunks": 19,
+      "word_count": 46
+    }
+  }
+]
